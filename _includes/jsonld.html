@@ -1,0 +1,56 @@
+{% comment %}
+  Default JSON-LD for every page. Optional front matter overrides:
+  - description: More specific page summary.
+  - schema_type: More specific Schema.org type, such as BlogPosting, AboutPage, or CollectionPage.
+  - author: Page-specific author name.
+{% endcomment %}
+{% assign page_title = page.title | default: site.title %}
+{% assign page_description = page.description | default: site.description | default: site.tagline %}
+{% assign page_schema_type = page.schema_type | default: 'WebPage' %}
+{% assign page_url = page.url | absolute_url %}
+{% assign site_url = '/' | absolute_url %}
+{% assign site_language = page.lang | default: site.lang | default: 'en-US' %}
+{% assign author_name = page.author | default: site.author.name | default: site.author | default: site.title %}
+{% assign author_url = site.author.url | default: site_url %}
+{% assign publisher_name = site.publisher.name | default: site.organization.name | default: site.title %}
+{% assign publisher_url = site.publisher.url | default: site.organization.url | default: site_url %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": {{ '/#website' | absolute_url | jsonify }},
+      "url": {{ site_url | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "description": {{ site.description | default: site.tagline | jsonify }},
+      "inLanguage": {{ site_language | jsonify }},
+      "publisher": {
+        "@id": {{ '/#publisher' | absolute_url | jsonify }}
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": {{ '/#publisher' | absolute_url | jsonify }},
+      "name": {{ publisher_name | jsonify }},
+      "url": {{ publisher_url | jsonify }}
+    },
+    {
+      "@type": {{ page_schema_type | jsonify }},
+      "@id": {{ page_url | append: '#webpage' | jsonify }},
+      "url": {{ page_url | jsonify }},
+      "name": {{ page_title | jsonify }},
+      "description": {{ page_description | jsonify }},
+      "inLanguage": {{ site_language | jsonify }},
+      "isPartOf": {
+        "@id": {{ '/#website' | absolute_url | jsonify }}
+      },
+      "author": {
+        "@type": "Person",
+        "name": {{ author_name | jsonify }},
+        "url": {{ author_url | jsonify }}
+      }
+    }
+  ]
+}
+</script>
