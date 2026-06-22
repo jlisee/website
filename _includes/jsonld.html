@@ -3,10 +3,18 @@
   - description: More specific page summary.
   - schema_type: More specific Schema.org type, such as BlogPosting, AboutPage, or CollectionPage.
   - author: Page-specific author name.
+  - image: Page-specific image URL.
 {% endcomment %}
 {% assign page_title = page.title | default: site.title %}
 {% assign page_description = page.description | default: site.description | default: site.tagline %}
-{% assign page_schema_type = page.schema_type | default: 'WebPage' %}
+{% assign page_schema_type = page.schema_type %}
+{% if page_schema_type == nil or page_schema_type == empty %}
+  {% if page.date %}
+    {% assign page_schema_type = 'BlogPosting' %}
+  {% else %}
+    {% assign page_schema_type = 'WebPage' %}
+  {% endif %}
+{% endif %}
 {% assign page_url = page.url | absolute_url %}
 {% assign site_url = '/' | absolute_url %}
 {% assign site_language = page.lang | default: site.lang | default: 'en-US' %}
@@ -14,6 +22,7 @@
 {% assign author_url = site.author.url | default: site_url %}
 {% assign publisher_name = site.publisher.name | default: site.organization.name | default: site.title %}
 {% assign publisher_url = site.publisher.url | default: site.organization.url | default: site_url %}
+{% assign page_image = page.image.path | default: page.image | default: site.logo %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -49,7 +58,10 @@
         "@type": "Person",
         "name": {{ author_name | jsonify }},
         "url": {{ author_url | jsonify }}
-      }
+      }{% if page_image %},
+      "image": {{ page_image | absolute_url | jsonify }}{% endif %}{% if page.date %},
+      "datePublished": {{ page.date | date_to_xmlschema | jsonify }}{% endif %}{% if page.last_modified_at %},
+      "dateModified": {{ page.last_modified_at | date_to_xmlschema | jsonify }}{% endif %}
     }
   ]
 }
